@@ -1,43 +1,25 @@
-# Likhoo (লিখো) — PDR, Security, System Flow, ER, Dataflow & Analytics Study
+# Likhoo (লিখো) — PDR, Architecture, Security & Analytics Reference
 
 > **Live Showcase:** [https://likhoo-five.vercel.app](https://likhoo-five.vercel.app/)  
-> *Sanitized public product & technical architecture study. Production source code and environment credentials remain private.*
+> *Sanitized public product & architecture study. Exact internal operational thresholds, business pricing models, and private credentials are intentionally excluded.*
 
 ---
 
-## 1. Problem Discovery & Stakeholder Analysis (PDR)
+## 1. Stakeholder Goals & Business Requirements (`BR-01` – `BR-07`)
 
-### Core Writer Friction Observed
-1. **Immediate Login Friction:** Creative writers leave when forced through OAuth gates before typing a single word.
-2. **Broken Bengali Unicode & IME Workflows:** Many editors enforce Latin ASCII assumptions — breaking conjuncts (*juktakkhor*), firing shortcuts mid-IME composition, or pairing mismatched system fallbacks beside crisp English typography.
-3. **Screenplay Paywalls & Visual Clutter:** Screenwriters need structured formatting (`Scene`, `Action`, `Character`, `Parenthetical`, `Dialogue`, `Transition`, `Shot`) and printable A4/Letter output without multi-row SaaS ribbons obscuring the canvas.
-4. **Silent Draft Loss & Print Contamination:** Reloads during network failures silently overwrite drafts, while Dark Mode UI themes bleed black backgrounds or sliced dialogue cues into PDFs.
-
-### Stakeholder Alignment
-| Stakeholder | Objective | Architectural Guarantee |
+| Requirement | User Goal | Architectural Principle |
 |---|---|---|
-| **Guest / Everyday Writer** | Start typing immediately with zero account barrier | Open access to `Write Space`, `Think Space`, `Type Space`, `Keyboard Lab`, templates, sound packs, and local JSON/PDF/PNG backups |
-| **Book & Long-Form Writer** | True paper geometry & reliable multi-chapter formatting | `Write Studio` with real A4 (`794×1123px`) / US Letter (`816×1056px`) measured pagination, margin ruler, H1–H3 outline, and `Ctrl+F` |
-| **Bilingual Screenwriter** | Fast keyboard transitions, reusable terms & clean PDFs | `Script Studio` (`Ctrl+Alt+1..7`), inline ghost + caret suggestions, `297`-term SmartScript drawer, live `Dialogue Tuner`, isolated `@media print` |
-| **Product Operator** | Free-first sustainability & strict privacy boundaries | Client-side audio/scoring/indexing (`0` keystroke API calls), transactional Postgres RPCs, fail-closed Redis rate limiting |
+| **BR-01 Guest First** | Begin writing & practicing with zero signup wall | Open access to `#write`, `#think`, `#type`, `#keys`, `#templates`; studio routes render read-only previews behind contextual OAuth |
+| **BR-02 Draft Continuity** | Protect edits across reloads, crashes, and multi-tab edits | IndexedDB persistence, coalesced mutation queue, optimistic revision comparison, recoverable conflict copies |
+| **BR-03 Paper Geometry** | Reliable page fit instead of arbitrary scrollboxes | Non-destructive ProseMirror decoration layout solver for `A4` & `US Letter`, manual `PageBreak`, derived `Page X of N` |
+| **BR-04 Bilingual Parity** | First-class English & বাংলা editing and printing | Unicode `NFC` normalization, `Intl.Segmenter` grapheme math, IME composition deduplication, self-hosted bilingual fonts |
+| **BR-05 Account Isolation** | Strict isolation between guest drafts and accounts | `ownerId`-partitioned local IndexedDB keys, pre-OAuth/logout flushes, owner-scoped RLS `SELECT` + server-enforced RPC writes |
+| **BR-06 Free-First Cost Control** | Prevent keystroke traffic & burst abuse | Client-side audio/scoring/indexing (`0` keystroke API calls), debounced snapshots, endpoint throttling + entitlement checks |
+| **BR-07 Reversible Safety** | Safe recovery from accidental deletions or edits | Two-step removal confirmation + restore trays, one-click `Revert` strips, atomic `Replace all`, isolated `PageBreak` undo |
 
 ---
 
-## 2. Business Requirements Traceability (`BR-01` – `BR-07`)
-
-| Requirement | User Need | Implemented Architecture & Verification Scope |
-|---|---|---|
-| **BR-01 Guest First** | Begin writing & practicing with zero account required | Open `#write`, `#think`, `#type`, `#keys`, `#templates`; studio routes render calm read-only previews behind contextual OAuth |
-| **BR-02 Draft Continuity** | Never lose edits silently on reload, crash, or tab conflict | Dexie IndexedDB local storage, coalesced mutation queue, revision conflict detection, separate conflict copy recovery, crash E2E tests |
-| **BR-03 Paper Layout** | Predictable physical page fit rather than endless scrollboxes | Non-destructive ProseMirror decoration pagination solver, manual semantic `PageBreak`, real `Page X of N` derivation |
-| **BR-04 Bilingual Parity** | Native English & বাংলা writing across typing, editing, and PDF | Unicode NFC normalization, `Intl.Segmenter` grapheme splitting, IME composition deduplication, bundled `Tiro Bangla`, `Hind Siliguri`, `Noto Serif Bengali` |
-| **BR-05 Account Isolation** | Strict boundary between guest drafts and signed-in accounts | `ownerId`-partitioned local IndexedDB keys, explicit pre-OAuth/logout flush, Postgres owner-only `SELECT` RLS + `SECURITY DEFINER` RPCs |
-| **BR-06 Free-First Scale** | Prevent keystroke cost spikes & abuse on serverless APIs | Client-side Web Audio & vocabulary analysis, debounced snapshots, Zod AST checks, Upstash Redis sliding-window limiter (`429` / `503`) |
-| **BR-07 Reversible Safety** | Undo accidental tag removals, replacements, or page breaks | One-click `Revert` strips, two-step `Confirm / Cancel` + `Restore` trays, atomic `Replace all`, isolated `PageBreak` undo groups |
-
----
-
-## 3. System Flow Architecture
+## 2. System Flow Architecture
 
 ```mermaid
 flowchart TD
@@ -53,18 +35,18 @@ flowchart TD
 
     Studio --> Debounce[250ms Snapshot + Coalesced Mutation Queue]
     Debounce --> Flush[Background Sync Request]
-    Flush --> CORS[Hono Security & Strict CORS Allowlist]
-    CORS --> Bearer[Supabase JWT Verification]
+    Flush --> Sec[Strict Origin CORS + Security Headers]
+    Sec --> Bearer[Bearer Token Verification + Schema Validation]
     Bearer --> Redis[Upstash Redis Sliding-Window Limiter]
-    Redis -->|Allowed| RPC[PostgreSQL SECURITY DEFINER RPC + Advisory Lock]
-    Redis -->|Exceeded / Down| Fallback[429 Retry-After / 503 Fail-Closed - Local Editing Preserved]
-    RPC -->|Revision Match| Committed[(PostgreSQL Versioned Commit)]
+    Redis -->|Allowed| RPC[PostgreSQL Transactional RPC + Advisory Lock]
+    Redis -->|Throttled 429 / Fail-Closed 503| Fallback[Local IndexedDB Editing Preserved]
+    RPC -->|Revision Match| Committed[(Versioned Commit)]
     RPC -->|Revision Mismatch| ConflictCopy[Create Recoverable Conflict Project Copy]
 ```
 
 ---
 
-## 4. End-to-End Data Flow (Zero Keystroke API Calls)
+## 3. End-to-End Data Flow (`0` Keystroke API Calls)
 
 ```mermaid
 flowchart LR
@@ -79,18 +61,18 @@ flowchart LR
 
     Snapshot --> LocalSave[(Dexie IndexedDB Atomic Put)]
     LocalSave --> Queue[(Pending Sync Mutations Store)]
-    Queue -.->|Batch Sync When Online| Hono[Hono Serverless Handler]
-    Hono -->|Zod AST + Depth Validation| Upstash[Upstash Redis Check]
-    Upstash -->|Pass| Postgres[(PostgreSQL Documents + Document Versions)]
+    Queue -.->|Batch Sync When Online| Hono[Serverless API Handler]
+    Hono -->|Recursive AST Validation| Upstash[Upstash Redis Check]
+    Upstash -->|Pass| Postgres[(Versioned Documents & Snapshots)]
 ```
 
 ---
 
-## 5. Entity-Relationship (ER) Model
+## 4. Logical Entity-Relationship (ER) Model
 
 ```mermaid
 erDiagram
-    PLANS ||--o{ PROFILES : governs_quota
+    PLANS ||--o{ PROFILES : configures
     PROFILES ||--o{ PROJECTS : owns
     PROFILES ||--o{ DAILY_ACTIVITIES : tracks_streak
     PROFILES ||--|| PREFERENCES : configures
@@ -107,10 +89,7 @@ erDiagram
         text plan_id FK
         text display_name
         text pen_name
-        text bio
-        text avatar_url
         text preferred_language
-        text timezone
     }
     PROJECTS {
         uuid id PK
@@ -118,32 +97,24 @@ erDiagram
         text title
         text kind
         text language
-        timestamptz archived_at
-        timestamptz deleted_at
     }
     DOCUMENTS {
         uuid id PK
         uuid owner_id PK
         uuid project_id FK
         jsonb content
-        text language
         int revision
         int word_count
     }
     DOCUMENT_VERSIONS {
         uuid id PK
-        uuid owner_id
         uuid document_id FK
         int revision
-        jsonb snapshot
     }
     SYNC_MUTATIONS {
         uuid owner_id PK
         uuid mutation_id PK
-        uuid document_id
         text request_hash
-        jsonb result
-        timestamptz expires_at
     }
     DAILY_ACTIVITIES {
         uuid owner_id PK
@@ -160,50 +131,16 @@ erDiagram
 
 ---
 
-## 6. Upstash Redis & Defense-in-Depth Security Architecture
+## 5. Upstash Redis & Security Architecture (Pattern Summary)
 
-### Why Upstash Redis + Fail-Closed Policy?
-Serverless APIs scale quickly and are vulnerable to burst abuse or accidental retry loops. Likhoo separates **ephemeral rate throttling** (Upstash Redis) from **authoritative data/quota truth** (PostgreSQL transactional RPCs):
-- **Sliding-Window Per-User & Per-IP Throttles (`60s` window):**
-  - `projects:create`: `5 req / 60s`
-  - `projects:patch` / `account:patch`: `15 req / 60s`
-  - `projects:delete` / `activity:complete`: `10 req / 60s`
-  - `documents:put`: `30 req / 60s`
-  - `projects:list` / `documents:get` / `account:get`: `60 req / 60s`
-  - `health`: `120 req / 60s`
-- **429 + Retry-After:** Exceeded windows return `429 RATE_LIMITED` with explicit `Retry-After` and `X-RateLimit-*` headers.
-- **503 Fail-Closed Protection:** If Redis is unreachable on protected mutation/read routes, handlers fail closed with `503 RATE_LIMITER_UNAVAILABLE` rather than leaving APIs unprotected — **while client-side IndexedDB editing continues uninterrupted**.
-
-### Multi-Layer Security Boundaries
-| Layer | Enforcement Mechanism |
-|---|---|
-| **Transport & CORS** | Strict `ALLOWED_ORIGINS` allowlist (rejects unknown preflight origins with `403 CORS_FORBIDDEN`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, `Referrer-Policy` |
-| **Auth & Isolation** | Supabase Bearer JWT verified server-side; client IndexedDB strictly partitioned by `ownerId` (`guest` vs `account:<id>`); guest drafts never auto-uploaded without consent |
-| **Input & Content Safety** | Strict Zod recursive TipTap AST & depth checks (`413` payload bounds), hostile HTML/SVG inline-image rejection on paste, `https://` enforcement on avatar URLs, formula-safe export formatting |
-| **Database Integrity** | Owner-only `SELECT` Row-Level Security policies; direct client writes revoked; mutations flow strictly through advisory-locked `SECURITY DEFINER` RPCs enforcing atomic project quotas (`2` active free projects baseline) and optimistic revision checks |
-| **Zero Secret Exposure** | Service-role / Redis tokens never enter client bundles; runtime guard explicitly rejects server-secret keys if misconfigured under client env prefixes |
+- **Distributed Rate Limiting (Fail-Closed):** Serverless API endpoints apply sliding-window throttling partitioned by verified user ID (or client IP fallback), returning `429 Retry-After` on bursts and failing closed (`503`) if the rate-limit store is unreachable — while client IndexedDB persistence keeps drafting online or offline without data loss. Exact operational thresholds remain private.
+- **Database Access Control:** Owner-only `SELECT` RLS policies combined with revoked direct client table writes ensure every mutation runs through advisory-locked `SECURITY DEFINER` stored procedures with atomic entitlement checks and optimistic revision compare-and-swap.
+- **Payload & Bundle Safety:** Strict `ALLOWED_ORIGINS` CORS allowlist, security response headers (`X-Frame-Options: DENY`, `nosniff`, `Cache-Control: no-store`), recursive AST depth/schema validation, hostile HTML/SVG inline-image paste sanitization, and zero server secrets in Vite client bundles.
 
 ---
 
-## 7. Engineering Side vs Product Side vs Analytics Side
+## 6. Product & Client-Side Analytics Architecture
 
-### A. Engineering Side (Already Built & Verified)
-- Grapheme-safe pagination solver, Bengali diacritic print isolation, Web Audio ASMR synthesizer, offline `297`-term SmartScript catalog, multi-tab revision conflict copies, strict TypeScript/Hono/Postgres RPC + Upstash Redis backend, `30` Vitest suites (`90/90` tests), and `37/37` real-browser Chromium E2E tests.
-
-### B. Product Side (Discovery & Roadmap Discipline)
-- Free-first model protecting open guest access (`Write Space`, `Type Space`, `Keyboard Lab`, `Think Space`), clear visual calm (`Warm Editorial` & `Charcoal Editorial`), two-step reversible UX (`Confirm`/`Cancel`/`Restore`/`Revert`), and strict scope boundaries (screenplay craft prioritized over film budgeting/ERP bloat).
-
-### C. Product & Client-Side Analytics Side
-1. **Privacy-by-Design Telemetry Rule:** Never log prose text, screenplay content, pasted text, keystroke streams, passwords, or tokens. Third-party tracking SDKs (e.g. PostHog) are intentionally deferred until pilot stage.
-2. **Client-Side Writer Analytics (Active Today — Zero Server Cost):**
-   - **Vocabulary Diversity Score & Unique Word Count** (EN + বাংলা live feedback)
-   - **Daily Goal & 30-Day Writing Streak** (`250`/`500` words, calendar-date local qualification)
-   - **Type Space Precision Telemetry** (`Intl.Segmenter` NFC grapheme WPM, accuracy %, session history)
-   - **Screenplay Structural Metrics** (scene counts, character appearance pills, per-character dialogue counts, orphan cue checks)
-3. **Product Funnel & Reliability Framework (Defined for Consent-Aware Pilot):**
-   - **Activation:** Eligible first-time visitors saving >=1 non-empty local draft / total first-time visitors
-   - **Time to First Saved Draft:** Median elapsed time from landing to first committed local draft save
-   - **Day-7 Return:** Activated writers returning on day 7 / activated cohort
-   - **Save Reliability:** Committed local writes / total attempted saves (tracking conflicts & retries separately)
-   - **Export Completion:** Successful JSON backups, Quote PNGs, ZIP bundles & Print/PDF invocations / eligible attempts
-   - **Studio Sign-In Conversion:** Successful authenticated studio entries / contextual sign-in dialog triggers
+1. **Privacy-By-Design Rule:** Never log or transmit manuscript prose, screenplay lines, pasted text, keystroke streams, passwords, or auth tokens.
+2. **Active Client Telemetry (Zero Server Calls):** Vocabulary diversity score, unique word counter, 30-day calendar writing streak, daily goal tracking, `Intl.Segmenter` Type Space WPM/accuracy history, and screenplay scene/character dialogue metrics.
+3. **Pilot Product Health Framework (Deferred Until Pilot Stage):** Aggregated privacy-safe metrics (`Activation`, `Time to First Saved Draft`, `Day-7 Return`, `Save Reliability`, `Export Completion`, `Studio Sign-In Conversion`) with third-party analytics SDKs intentionally deferred during foundation builds.
