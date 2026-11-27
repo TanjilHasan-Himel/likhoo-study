@@ -1,0 +1,74 @@
+{
+  "$schema": "https://likhoo-five.vercel.app/design-tokens.schema.json",
+  "brand": "Likhoo (লিখো)",
+  "version": "1.0.0",
+  "themes": {
+    "light": {
+      "name": "Warm Editorial",
+      "primitive": {
+        "stone-50": "#fbfaf7",
+        "stone-100": "#f3f1ec",
+        "stone-150": "#f0eee8",
+        "stone-200": "#dedfd7",
+        "white-warm": "#fffefa",
+        "ink-900": "#282b28",
+        "ink-600": "#676d66",
+        "sage-600": "#526e5c",
+        "sage-800": "#315d43",
+        "terracotta-700": "#8c4a36"
+      },
+      "semantic": {
+        "--ground": "#fbfaf7",
+        "--rail": "#f3f1ec",
+        "--surface": "#f0eee8",
+        "--raised": "#fffefa",
+        "--ink": "#282b28",
+        "--muted": "#676d66",
+        "--line": "#dedfd7",
+        "--accent": "#526e5c",
+        "--focus": "#315d43",
+        "--alert": "#8c4a36"
+      }
+    },
+    "dark": {
+      "name": "Charcoal Editorial",
+      "primitive": {
+        "charcoal-950": "#141311",
+        "charcoal-900": "#1a1815",
+        "charcoal-850": "#201d19",
+        "charcoal-800": "#25221d",
+        "charcoal-700": "#34302a",
+        "ivory-100": "#efeae0",
+        "taupe-400": "#a89f91",
+        "sand-300": "#d8c29d",
+        "sand-200": "#ead5b0",
+        "coral-300": "#e89b82"
+      },
+      "semantic": {
+        "--ground": "#141311",
+        "--rail": "#1a1815",
+        "--surface": "#25221d",
+        "--raised": "#201d19",
+        "--ink": "#efeae0",
+        "--muted": "#a89f91",
+        "--line": "#34302a",
+        "--accent": "#d8c29d",
+        "--focus": "#ead5b0",
+        "--alert": "#e89b82"
+      }
+    }
+  },
+  "paper": {
+    "writeStudioDefault": "A4 (210 x 297 mm, 794 x 1123 px at 96 DPI)",
+    "scriptStudioDefault": "US Letter (8.5 x 11 in, 816 x 1056 px at 96 DPI)",
+    "printSheetBackground": "#ffffff",
+    "printSheetInk": "#000000"
+  },
+  "typography": {
+    "literaryProse": "Newsreader Variable, Noto Serif Bengali, serif",
+    "bengaliBook": "Tiro Bangla, Newsreader Variable, serif",
+    "cleanSans": "Hind Siliguri, system-ui, sans-serif",
+    "screenplayLatin": "Courier Prime, Courier New, ui-monospace, monospace",
+    "screenplayBengali": "Noto Serif Bengali, Nirmala UI, serif"
+  }
+}
