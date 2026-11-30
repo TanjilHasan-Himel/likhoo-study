@@ -6,6 +6,8 @@
 
 **Live App:** [https://likhoo-five.vercel.app](https://likhoo-five.vercel.app/)
 
+**Latest development milestone — 1 December 2026:** [Studio project controls and manuscript recovery UX](docs/milestones/2026-12-studio-controls.md). This is a local implementation milestone with synthetic screenshots; the live app may differ. Production cloud synchronization still awaits provider setup and real-account acceptance.
+
 > **A bilingual (`English` & `বাংলা`), local-first workspace for distraction-free writing, acoustic typing focus, paginated book drafting, and structured screenwriting — designed so anyone can write immediately with zero login barrier.**
 >
 > *Scope & Privacy Note: Production application code, business configurations, and private workspace data remain in a separate private repository. This public showcase presents the engineering architecture, UX workflows, brand identity, live screenshots, and verified test/benchmark results.*
@@ -160,6 +162,8 @@ Warm Editorial Light (`#fbfaf7` / `#526e5c`), Charcoal Editorial Dark (`#141311`
 ---
 
 ## 6. Verified Evidence & Honest Scope Boundaries
+
+The counts below belong to earlier checkpoints. The [December studio milestone](docs/milestones/2026-12-studio-controls.md) records the current scoped verification and its limits; local test results do not establish production readiness.
 
 - **Code Quality:** `oxlint` (`0` warnings, `0` errors across `94` files) & strict `tsc -b` clean; `0` moderate/high npm vulnerabilities
 - **Automated Unit & API Tests:** `90/90` passing across `30` Vitest suites (Dexie schema/conflicts/recovery, server security/Zod/Redis rate-limiter policies with mocked/in-memory adapters, Unicode Find/Replace, pagination geometry, `297`-entry SmartScript lookup & owner isolation)
