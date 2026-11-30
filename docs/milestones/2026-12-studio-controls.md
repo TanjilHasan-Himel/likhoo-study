@@ -9,6 +9,7 @@ Likhoo's studio entry now gives writers a clearer starting point: choose a manus
 - A quiet status row separates synchronization state from the shared two-project allowance. A connection problem gives a useful next step without hiding local writing.
 - Original manuscripts have a dedicated disclosure, clearly separated open-original and sync-copy actions, and explicit consent before a copy is uploaded.
 - Light and dark layouts adapt to desktop, tablet and narrow phone widths. Project dialogs return keyboard focus to the initiating control or the project selector when that control is unavailable.
+- A follow-up stability check caught repeated project-initialization renders in Write Studio. That loop is fixed, and the project-management browser regression now rejects unexpected console errors.
 
 ## Screenshots
 
@@ -24,7 +25,7 @@ This milestone is implemented and tested locally:
 
 - Lint, strict TypeScript checking and the production build passed.
 - All 160 unit tests across 44 files passed.
-- All 7 scoped account/studio browser tests passed together in installed Chrome (1.9 minutes).
+- All 7 scoped account/studio browser tests passed together in installed Chrome after the stability follow-up (2.2 minutes), including an assertion that project management emits no unexpected browser errors.
 - Actual screenshots at 1440, 768 and 360 pixels were reviewed in light and dark themes. The layouts had no horizontal page overflow. Keyboard disclosure controls, dialog focus and returning to local originals were exercised.
 
 This was a focused studio-controls regression run, not a fresh certification of every application feature or browser.
