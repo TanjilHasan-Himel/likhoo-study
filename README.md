@@ -6,7 +6,7 @@
 
 **Live App:** [https://likhoo-five.vercel.app](https://likhoo-five.vercel.app/)
 
-**Latest development milestone — 1 December 2026:** [Studio project controls and manuscript recovery UX](docs/milestones/2026-12-studio-controls.md). This is a local implementation milestone with synthetic screenshots; the live app may differ. Production cloud synchronization still awaits provider setup and real-account acceptance.
+**Latest development milestone — 1 December 2026:** [Restoring the writing viewport](docs/milestones/2026-12-writing-viewport.md). Both studios now reserve the remaining application height for the manuscript, with compact controls and reversible focus mode. Screenshots and measurements use a local production build with fictional content; publication is distinct from production acceptance.
 
 > **A bilingual (`English` & `বাংলা`), local-first workspace for distraction-free writing, acoustic typing focus, paginated book drafting, and structured screenwriting — designed so anyone can write immediately with zero login barrier.**
 >
