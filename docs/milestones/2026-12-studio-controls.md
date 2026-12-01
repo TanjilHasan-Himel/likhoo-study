@@ -35,3 +35,11 @@ Browser integration uses explicit transport fixtures to exercise project creatio
 Production cloud rollout still requires provider configuration, migration review and real-account acceptance. Physical Bengali OS IME and screen-reader testing are separate manual gates. No new paid service or application dependency was introduced.
 
 The production implementation and its Git history remain private. This repository contains the product study and sanitized evidence only.
+
+## Follow-up: printing the active local manuscript
+
+A real browser regression reproduced a failure in the deployed frontend: a local original nested inside a project disclosure was hidden by print styles, leaving setup content in the PDF. Local originals now use the single primary writing canvas. Switching flushes pending edits, and native printing flushes the newest document snapshot. Account controls and setup states are excluded from manuscript output.
+
+Local verification passed160 unit tests and11 related browser cases together. Prepared and native local-original PDFs each contain7 pages and all30 synthetic source markers exactly once. Four additional Courier/Noto/Tiro paper/font PDFs passed source-marker and raster-boundary checks; actual rendered pages were inspected.
+
+The same portable regression failed on the old deployed frontend (one setup page, no manuscript) and passed after deployment (12.6 seconds). These tests exercise actual deployed frontend assets with fictional text and intercepted auth/API transports; they do not certify real Google sessions, backend writes or cross-device cloud persistence. Native OS printer-dialog and hardware-printer acceptance remain manual.
