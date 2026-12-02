@@ -1,177 +1,122 @@
 <p align="center">
-  <img src="assets/banners/likhoo-hero-1280x640.png" alt="Likhoo — Bilingual Local-First Creative Writing & Screenplay Engineering Case Study" width="100%" />
+  <img src="assets/banners/likhoo-hero-1280x640.png" alt="Likhoo — room for words, in বাংলা and English" width="100%" />
 </p>
 
-# Likhoo (লিখো) — Product, Customer & Engineering Case Study
+# Likhoo / লিখো
 
-**Live App:** [https://likhoo-five.vercel.app](https://likhoo-five.vercel.app/)
+**A quiet place for a thought. A complete workspace for a manuscript.**
 
-**Latest development milestone — 1 December 2026:** [Restoring the writing viewport](docs/milestones/2026-12-writing-viewport.md). Both studios now reserve the remaining application height for the manuscript, with compact controls and reversible focus mode. Screenshots and measurements use a local production build with fictional content; publication is distinct from production acceptance.
+Bengali and English writing, structured screenplays and an adjustable typing soundscape, built around local recovery and deliberate account synchronization.
 
-> **A bilingual (`English` & `বাংলা`), local-first workspace for distraction-free writing, acoustic typing focus, paginated book drafting, and structured screenwriting — designed so anyone can write immediately with zero login barrier.**
->
-> *Scope & Privacy Note: Production application code, business configurations, and private workspace data remain in a separate private repository. This public showcase presents the engineering architecture, UX workflows, brand identity, live screenshots, and verified test/benchmark results.*
+**[Open Likhoo](https://likhoo-five.vercel.app/)** · Product & engineering case study · Updated **2 December 2026**
 
----
+> **Current stage: pre-launch verification.** The application is available to try; this is not a claim that every feature or release gate is complete. This public repository contains the showcase and sanitized evidence. Application source, private history, internal documents and user writing stay private.
 
-## 1. The Need & Product Engineering Focus
+## The product, at a glance
 
-Most digital writing tools split writers into an avoidable trade-off:
-- **Heavy office suites** (`Word`, `Google Docs`) crowd the page with corporate toolbars and lag during long-document edits.
-- **Traditional screenwriting tools** (`Final Draft`, `WriterDuet`, `Fade In`, `Trelby`) center English ASCII assumptions where Bengali conjuncts (*juktakkhor*) and vowel diacritics clip across page breaks or require upfront accounts/paywalls.
-- **Minimalist note apps** look quiet initially but lack measured A4/Letter pagination, find/replace, scene navigation, crash recovery, and reliable print/PDF export.
+| Space | What you can do | Access and saving |
+| --- | --- | --- |
+| **Write Space** | Start writing immediately; word-limit feedback, local backups and share cards | Guest: 250 words; signed in: 400 words. This quick-writing space stays local. |
+| **Think Space** | Save a titled thought and bring it into Write Studio as a reference | 200-word thoughts; local saving, no login required |
+| **Write Studio** | Draft long-form work with formatting, pagination, inline images and contextual references | Google sign-in for entry; managed projects use local recovery + account cloud sync |
+| **Script Studio** | Semantic screenplay blocks, scene navigation, character tools, suggestions and print/PDF | Google sign-in for entry; the same local recovery and account sync model |
+| **Type Space & Keyboard Lab** | Practice Bengali/English typing; explore key feedback and configurable sounds | Open to guests; on-device processing |
+| **Personal Library** | Find local manuscripts and recovery copies; explicitly choose a copy to sync | Originals are not silently uploaded on login |
 
-### What Likhoo Solves (Customer Pain -> Engineering Solution)
+An account has **two cloud projects across the studios**. Local recovery is separate from that allowance. Project selection, creation, rename, confirmed deletion and quota feedback are available in the writing workspace.
 
-| Writer Problem | Root Cause | Engineered Solution |
-|---|---|---|
-| **Login wall before typing a single word** | OAuth gates block first-time exploration | **Guest-First Open Mode** (`Write Space`, `Think Space`, `Type Space`, `Keyboard Lab`, `Templates`) persisted locally in IndexedDB; studio routes (`#studio`, `#script`) stay isolated behind contextual Google OAuth |
-| **Accidental deletes or destructive clicks** | Immediate chip removal & silent overwrites | **Reversible Mistake UX**: `Applied "..." -> Revert` strip, two-step `× -> Confirm / Cancel` + `Restore` trays, atomic `Replace all`, and isolated `PageBreak` undo groups |
-| **Lag on 20,000-word / 80-page scripts** | Full React transaction re-renders & interleaved DOM reads/writes | `shouldRerenderOnTransaction: false`, compact shallow toolbar subscriptions, `250ms` debounced AST snapshots, and batched spacer hiding during `rAF` measurement |
-| **Broken Dark-Mode Print & Bengali PDFs** | Screen dark tokens leak into print; grid wrappers clip cues & tall vowels | Isolated `@media print` `#ffffff`/`#000000` sheet renderer, `display: block` wrapper reset, `break-inside: avoid` cues, and `5pt` top clearance for Bengali `ি` diacritics |
-| **Fractured Bengali typing & shortcuts** | Naive UTF-16 `.length` splits & IME interference | Unicode `NFC` + `Intl.Segmenter` grapheme math across WPM scoring, Find/Replace & pagination, plus `event.isComposing` audio/shortcut guards |
-| **Cross-tab overwrites or session leaks** | Unscoped browser storage | Strict `ownerId`-partitioned Dexie IndexedDB stores, pre-logout/OAuth flush hooks, revision compare-and-swap, and recoverable conflict copies |
+## More room for the writing
 
----
+The surrounding controls are compact; paper dimensions, manuscript fonts and document zoom are preserved. Contextual properties and collapsible references keep setup out of the way. A single conflict indicator opens an accessible version comparison with recovery protection. The manuscript and Navigator scroll independently; focus mode hides surrounding controls.
 
-## 2. Visual Product Tour & How to Use
+| Browser viewport | Script Studio writing area | Write Studio writing area |
+| --- | ---: | ---: |
+| 1366 × 768 | **614px · 79.9%** | **605px · 78.8%** |
+| 1920 × 1080 | **926px · 85.7%** | **917px · 84.9%** |
 
-**1. Instant Guest Writing (`Write Space`)** — Draft immediately in English or বাংলা with Focus Mode, typography choices (`Newsreader`, `Tiro Bangla`, `Hind Siliguri`), Web Audio switch acoustics, and offline JSON/PNG backups.
-![Likhoo Write Space in Light Warm Editorial Theme](assets/screenshots/01-write-space-light.png)
+Measured on a local production build at normal browser zoom, 1 December 2026. Tablet/mobile layouts were exercised separately; these desktop ratios are not claimed for phones.
 
-**2. Paginated Books & Manuscripts (`Write Studio`)** — Real `A4` / `US Letter` paper geometry, aligned inch Margin Ruler, `H1`–`H3` Outline drawer, `Ctrl+F` Find & Replace, `Ctrl+Enter` Page Breaks, paper-only zoom (`50%..150%`), and device Web Speech `Read Aloud`.
-![Likhoo Write Studio with A4 Measured Pagination and Margin Ruler](assets/screenshots/02-write-studio-a4-light.png)
+### Write Studio · light
 
-**3. Screenwriting & Bidirectional Dialogue Tuning (`Script Studio` Dark Mode)** — Single-keystroke role cycling (`Tab` / `Ctrl+Alt+1..7`), `Prev / Next scene` stepper, live Cast **Dialogue Tuner** synced to canonical prose blocks, and clean white-paper PDF output.
-![Likhoo Script Studio in Charcoal Dark Theme](assets/screenshots/03-script-studio-dark.png)
+![Write Studio with a full-height manuscript, compact controls and contextual document tools](assets/screenshots/studio-writing-viewport-light.png)
 
-**4. Offline 297-Keyword Filmmaking Dictionary (`SmartScript`)** — Lazy-loaded `Keywords` inspector tab spanning `297` EN/বাংলা terms across `15` categories, custom owner-scoped terms, caret `Insert` with 1-click `Revert`, and reversible hide/restore.
-![Likhoo SmartScript 297-Keyword Offline Dictionary Drawer](assets/screenshots/04-smartscript-297-drawer.png)
+### Script Studio · dark
 
-**5. Mechanical Keyboard & Sound Lab (`Keyboard Lab` + `Type Space`)** — Test **100% Full-Size**, **80% TKL**, and **65% Compact** ANSI/ISO layouts with 7 procedural Web Audio profiles (`Velvet ASMR`, `Soft Wood`, `Creamy Jade`, `Marble Clack`, `Typewriter`) and grapheme-accurate WPM scoring.
-![Likhoo Keyboard Lab with 100% Full-Size Hardware Layout](assets/screenshots/05-keyboard-lab.png)
+![Script Studio with an independently scrolling Navigator and compact writing controls](assets/screenshots/studio-writing-viewport-dark.png)
 
----
+These screenshots use fictional fixture text and test identities. They show a local production build, not a personal manuscript or proof of every production workflow.
 
-## 3. Architecture, Security, Data Flow & Analytics (Expandable Technical Reference)
-
-Everything stays organized here in one place — compact on first read, expandable when you want the full engineering blueprint.
-
-<details>
-<summary><strong>System Architecture & Guest-to-Cloud Flow Diagram (Mermaid)</strong></summary>
-
-```mermaid
-flowchart TD
-    Visitor([Writer Opens Likhoo]) --> Route{Workspace Route}
-    Route -->|#write #think #type #keys #templates| Guest[Guest Workspace - Zero Login Barrier]
-    Route -->|#studio #script| AuthCheck{Authenticated Session?}
-
-    Guest --> LocalIDB[(Dexie / IndexedDB - guest partition)]
-    AuthCheck -->|No| Preview[Read-Only Studio Preview + Contextual Sign-In]
-    AuthCheck -->|Yes| Studio[Write / Script Studio - account partition]
-
-    Studio --> Queue[Coalesced Local Mutation Queue]
-    Queue -.->|Opt-in Sync When Online| API[Stateless Serverless API]
-    API --> Sec[Strict Origin CORS + Security Headers + Schema AST Validation]
-    Sec --> Redis[Upstash Redis Sliding-Window Limiter]
-    Redis -->|Allowed| RPC[PostgreSQL Transactional RPC + Advisory Lock]
-    Redis -->|Throttled 429 / Fail-Closed 503| LocalSafe[Local IndexedDB Editing Continues Safely]
-```
-
-</details>
-
-<details>
-<summary><strong>End-to-End Keystroke & Sync Data Flow (Zero Keystroke API Calls)</strong></summary>
+## Where a word is saved
 
 ```mermaid
 flowchart LR
-    Key([Keystroke]) --> IME{IME Composing?}
-    IME -->|No| Audio[Web Audio Procedural Synth - Local]
-    IME -->|Yes / No| PM[TipTap / ProseMirror AST]
-    PM -->|140ms Debounced rAF| Paginate[Batch Spacer Hide -> Geometric Read]
-    PM -->|250ms Debounce| Save[(Dexie IndexedDB Atomic Put)]
-    Save --> Mut[(Sync Mutation Queue)]
-    Mut -.->|Idempotent Retryable Batch| API[API + Redis Limiter]
-    API --> PG[(Versioned Document Store + Revision Compare-and-Swap)]
+    A[Accepted editor change] --> B[Local autosave]
+    B --> C[IndexedDB: draft + pending mutation]
+    C --> D{Managed account project?}
+    D -->|No| E[Local only]
+    D -->|Yes, active session and online| F[Authenticated gateway]
+    F --> G[PostgreSQL revision check + commit]
+    G --> H[Confirmed cloud timestamp]
+    D -->|Offline or unavailable| I[Keep local work pending]
+    I --> F
 ```
 
-</details>
+- **Fast local recovery:** autosave is scheduled after 800ms of idle time, with a 5-second deadline during continuous accepted typing. Ctrl+S / ⌘S saves locally and requests synchronization for managed projects; it is not the browser's Save Page operation.
+- **Deliberate cloud traffic:** a 10-second queue debounce and 20-second foreground polling separate cloud work from keystrokes. Login, focus, reconnection and Sync now also request a run. These are scheduling intervals, not network delivery guarantees.
+- **Truthful save state:** current/previous device dates and confirmed server dates are distinct. “Saved to cloud” requires confirmed remote persistence; a local save or an old cloud timestamp does not imply pending edits or images are uploaded.
+- **Offline safety:** an already-open editor keeps saving locally. Reconnection retries pending work. A crash can lose changes that have not reached a completed local transaction. Browser storage deletion, disk failure and a fully offline cold start have separate limits; manual backups still matter.
+- **Same account, separate origins:** localhost and the live site have separate browser databases. Managed projects meet through the same account backend. Guests and standalone local originals are not automatically imported.
+- **Session policy:** one active application session per account, shared by its tabs. Another independent login is denied while that session is active; an expired lease permits takeover. This is not simultaneous collaborative editing. A newly arriving revision for an already-open cached document may require explicit review.
 
-<details>
-<summary><strong>Logical Entity-Relationship (ER) Model (Sanitized Overview)</strong></summary>
+### Integrity, without a zero-loss promise
 
-```mermaid
-erDiagram
-    PLANS ||--o{ PROFILES : configures
-    PROFILES ||--o{ PROJECTS : owns
-    PROFILES ||--o{ DAILY_ACTIVITIES : tracks_streak
-    PROFILES ||--|| PREFERENCES : stores
-    PROJECTS ||--o{ DOCUMENTS : contains
-    DOCUMENTS ||--o{ DOCUMENT_VERSIONS : snapshots
-    PROFILES ||--o{ SYNC_MUTATIONS : ensures_idempotency
-```
+Local draft and queue writes share one transaction. Cloud writes use database transactions, mutation IDs and revision checks; conflicts are preserved for review rather than silently overwritten. Local storage and the cloud are **two separate transaction boundaries**, joined by a durable queue—not one distributed ACID transaction.
 
-</details>
+The gateway validates identity, ownership and the active server session. Protected database/storage operations are not exposed as unrestricted browser writes. Redis provides request throttling; PostgreSQL stores manuscripts; private object storage holds owned image assets.
 
-<details>
-<summary><strong>Upstash Redis Rate Limiting & Defense-in-Depth Security Boundaries</strong></summary>
+## Bengali typography & screenplay output
 
-- **Upstash Redis Rate Limiting (Fail-Closed Pattern):** Endpoint-specific sliding-window throttling protects serverless routes from burst abuse and retry storms (returning `429 Retry-After` on bursts and failing closed with `503` if the limiter is unreachable — without interrupting offline IndexedDB writing).
-- **Database Isolation:** PostgreSQL Row-Level Security restricts reads strictly to the authenticated owner (`auth.uid()`), direct client table mutations are revoked, and writes execute via advisory-locked `SECURITY DEFINER` stored procedures with optimistic revision checks.
-- **Client & Input Hardening:** Recursive Zod TipTap AST/depth checks, hostile HTML/SVG inline-image paste sanitization, strict `ALLOWED_ORIGINS` CORS + security headers (`X-Frame-Options: DENY`, `nosniff`, `Cache-Control: no-store`), `https://` avatar validation, and zero server secrets bundled client-side.
+Bengali/English support includes Unicode and grapheme-aware operations, IME composition guards and font choices including Tiro Bangla, Noto Bengali and Courier Prime. Pagination measures rendered visual lines and rich fragments rather than recreating formatted text as plain strings. Character cues, optional parentheticals and initial dialogue stay grouped; longer dialogue uses continuation markers. Print/PDF uses the measured fragment boundaries and dedicated print styling.
 
-</details>
+Chromium PDF regressions have exercised Bengali/English scripts, native and prepared printing, cue grouping and boundary content. Physical printer, real OS IME and screen-reader acceptance remain separate manual gates.
 
-<details>
-<summary><strong>Product Engineering & Privacy-First Analytics Side</strong></summary>
+## What has actually been verified
 
-- **On-Device Writer Analytics (Live Today — Zero Tracking):**
-  - Client-side **Vocabulary Diversity Score & Unique Words** (EN + বাংলা)
-  - **30-Day Writing Streak & Daily Word Goal** (`250`/`500` words per local calendar date)
-  - **Type Space Grapheme Telemetry** (`Intl.Segmenter` NFC WPM, accuracy %, local history)
-  - **Screenplay Breakdowns** (scene count, character appearance pills, per-character dialogue counts, structural lint)
-- **Privacy-First Product Measurement Principles:** No prose text, screenplay content, pasted data, credentials, or keystroke streams are logged. Remote telemetry tools (such as PostHog) remain intentionally deferred until pilot stage, focusing purely on aggregated lifecycle health (`Activation`, `Save Reliability`, `Export Completion`).
+| Evidence | Result and boundary |
+| --- | --- |
+| **1 Dec · workspace baseline** | 202 unit tests; 35 distinct scoped browser cases across runs; typecheck/lint/build passed. Not a whole-browser-suite certification. |
+| **1 Dec · PDF regression** | 20 generated PDFs / 120 pages checked; selected actual page renders visually inspected. Not a physical printer certification. |
+| **2 Dec · account/session backend** | Actual local + hosted session acquisition, busy-session denial, expiry/takeover, stale-access denial, owner separation and protected-access checks passed with disposable fixtures. No mocked cloud transport in that scenario. |
+| **2 Dec · Google acceptance** | Owner reports login/logout, correct return origin and refresh persistence work on both local and live sites. This is owner-reported manual evidence. |
+| **2 Dec · save verification** | Actual local-to-hosted save timestamps, shared-session hydration, offline edits, reconnect and explicit version adoption passed with a disposable account. Local rollback/limits/queue tests passed separately. |
+| **2 Dec · durability regression** | 30 targeted unit tests and 6 Chrome cases passed: guest/account Ctrl+S, continuous typing, renderer crash and browser-process crash recovery. Physical power loss was not tested. |
 
-</details>
+Results describe specific builds and scenarios. They do not establish unlimited capacity, independent security certification or universal browser compatibility.
 
-> Supporting reference docs: **[Full PDR & Architecture Spec](docs/PDR_AND_ARCHITECTURE.md)** · **[Brand Guidelines](docs/BRAND_GUIDELINES.md)** · **[Design Tokens JSON](assets/brand/design-tokens.json)**
+### Earlier performance measurements
 
----
+An earlier production-build CDP comparison on the same fixtures measured Write Studio at **20,000 words / 39 A4 pages**: keystroke-to-rAF median **304.66 → 20.78ms**, layout passes **2,770 → 42**. An **80-page / 1,540-block** screenplay measured mean **243.26 → 58.63ms**, p95 **435.92 → 97.51ms**. These are historical fixture measurements, not a new 120-page benchmark or a multi-user load test.
 
-## 4. Measured Performance Benchmarks (`vite preview` Production Build)
+## What remains before launch
 
-Profiled via **Chrome DevTools Protocol (CDP)** over 35 rapid keystrokes on `20,000`-word prose manuscripts (`39` A4 pages) and `80`-page screenplays (`1,540` blocks):
+| Track | Remaining acceptance |
+| --- | --- |
+| **Release & reliability** | Exact deployed revision/configuration evidence, broader integrated save/project journeys and complete final regression |
+| **Security** | Independent security/data-integrity review; real-session regression is one evidence layer, not an independent audit |
+| **Editor** | General-document tables and the remaining approved advanced-screenplay scope |
+| **Audio & language** | Additional sound profiles, human listening, physical Bengali IME and assistive-technology acceptance |
+| **Performance & operations** | Fresh representative large-document benchmarks, bounded multi-user load testing, quota/capacity observations and release/recovery procedures |
 
-| Workload | Metric | Before | After | Improvement |
-|---|---|---|---|---|
-| **Write Studio (`20k` words / `39` A4 pages)** | Keystroke-to-rAF `p50` | `304.66 ms` | **`20.78 ms`** | **`14.7× faster`** |
-| **Write Studio (`20k` words / `39` A4 pages)** | Layout Passes (`LayoutCount`) | `2,770` | **`42`** | **`66× fewer`** |
-| **Write Studio (`20k` words / `39` A4 pages)** | Layout Duration | `5,306.08 ms` | **`203.64 ms`** | **`26× faster`** |
-| **Script Studio (`80` pages / `1,540` blocks)** | Keystroke `avg` (`p95`) | `243.26 ms` (`435.92 ms`) | **`58.63 ms` (`97.51 ms`)** | **`4.1× faster avg`** |
-| **Script Studio (`80` pages / `1,540` blocks)** | Long Tasks (`>50ms`) | `54` | **`3`** | **`18× fewer`** |
-| **Brand Wordmark Asset** | Image Size | `377 KB` PNG | **`18.7 KB` WebP** | **`95% smaller`** |
+**Progress, honestly:** 11 of 13 documented capability groups had a tested working baseline on 1 December (**84.6%**). The other two groups are **15.4% of that baseline count**. This is not an overall product-completion or launch-readiness percentage; partial extensions and manual release gates remain open.
 
----
+100–200 or 1,000–3,000 concurrent users have **not** been load-certified. Per-account isolation, debounced writes and server rate limits help bound work, but provider capacity, payload size, request counts and latency must be measured before claiming a supported concurrency target. No paid infrastructure has been enabled automatically.
 
-## 5. Brand Identity & Design System
+## Engineering foundations
 
-![Likhoo Brand Identity & Palette Plate](assets/banners/likhoo-brand-plate-1200x630.png)
+React · Vite · TypeScript · TipTap / ProseMirror · Dexie / IndexedDB · Hono · Supabase Auth / PostgreSQL / private Storage · Upstash Redis · Vitest · Playwright · Web Audio · browser print/PDF
 
-Warm Editorial Light (`#fbfaf7` / `#526e5c`), Charcoal Editorial Dark (`#141311` / `#d8c29d`), and dedicated `#ffffff` Print isolation — full token & typography rules in **[docs/BRAND_GUIDELINES.md](docs/BRAND_GUIDELINES.md)**.
+Local-first editing, explicit guest-copy consent, account-scoped recovery, free-tier-first operations and Bengali/English parity guide the implementation. The aim is a small, dependable writing product; Word/Docs parity, real-time collaboration and complete pre-launch certification are not claimed.
 
----
+Everything needed for the current overview is above. Optional deeper reading: [workspace measurements](docs/milestones/2026-12-writing-viewport.md), [product & architecture study](docs/PDR_AND_ARCHITECTURE.md), [brand foundations](docs/BRAND_GUIDELINES.md).
 
-## 6. Verified Evidence & Honest Scope Boundaries
-
-The counts below belong to earlier checkpoints. The [December studio milestone](docs/milestones/2026-12-studio-controls.md) records the current scoped verification and its limits; local test results do not establish production readiness.
-
-- **Code Quality:** `oxlint` (`0` warnings, `0` errors across `94` files) & strict `tsc -b` clean; `0` moderate/high npm vulnerabilities
-- **Automated Unit & API Tests:** `90/90` passing across `30` Vitest suites (Dexie schema/conflicts/recovery, server security/Zod/Redis rate-limiter policies with mocked/in-memory adapters, Unicode Find/Replace, pagination geometry, `297`-entry SmartScript lookup & owner isolation)
-- **Browser E2E & PDF QA:** `37/37` Playwright Chromium tests passing across `1440px`, `768px`, and `360px` viewports (offline saves, quota/crash recovery, multi-tab conflicts, simulated IME events, SmartScript drawer, `Dialogue Tuner`, and visually inspected `page.pdf()` output)
-- **Open Validation Gates:** Live remote Postgres/OAuth deployment, physical OS hardware Bengali IME candidate testing, physical speaker auditioning, independent screen-reader traversal, and physical hardware printer checks remain candidly outside local headless automation scope.
-
----
-
-<p align="center">
-  <strong>Try Likhoo Live:</strong> <a href="https://likhoo-five.vercel.app/">https://likhoo-five.vercel.app</a>
-</p>
+<p align="center"><strong>নিজের শব্দের জন্য একটু জায়গা।</strong><br /><a href="https://likhoo-five.vercel.app/">Write with Likhoo →</a></p>
