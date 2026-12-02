@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/banners/likhoo-hero-1280x640.png" alt="Likhoo — room for words, in বাংলা and English" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-light.png" />
+    <img src="assets/brand/logo-light.png" alt="Likhoo — room for words, in বাংলা and English" width="220" />
+  </picture>
 </p>
 
 # Likhoo / লিখো
