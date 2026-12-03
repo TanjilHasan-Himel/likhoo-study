@@ -12,7 +12,7 @@
 
 Bengali and English writing, structured screenplays and an adjustable typing soundscape, built around local recovery and deliberate account synchronization.
 
-**[Open Likhoo](https://likhoo-five.vercel.app/)** · Product & engineering case study · Updated **2 December 2026**
+**[Open Likhoo](https://likhoo-five.vercel.app/)** · Product & engineering case study · Updated **3 December 2026**
 
 > **Current stage: pre-launch verification.** The application is available to try; this is not a claim that every feature or release gate is complete. This public repository contains the showcase and sanitized evidence. Application source, private history, internal documents and user writing stay private.
 
@@ -22,12 +22,38 @@ Bengali and English writing, structured screenplays and an adjustable typing sou
 | --- | --- | --- |
 | **Write Space** | Start writing immediately; word-limit feedback, local backups and share cards | Guest: 250 words; signed in: 400 words. This quick-writing space stays local. |
 | **Think Space** | Save a titled thought and bring it into Write Studio as a reference | 200-word thoughts; local saving, no login required |
-| **Write Studio** | Draft long-form work with formatting, pagination, inline images and contextual references | Google sign-in for entry; managed projects use local recovery + account cloud sync |
-| **Script Studio** | Semantic screenplay blocks, scene navigation, character tools, suggestions and print/PDF | Google sign-in for entry; the same local recovery and account sync model |
+| **Write Studio** | Long-form formatting, basic grid tables, inline images, contextual references and PDF/PNG export | Google sign-in for entry; managed projects use local recovery + account cloud sync |
+| **Script Studio** | Screenplay blocks, inline images, scene navigation, character tools, production reports and print/PDF | Google sign-in for entry; the same local recovery and account sync model |
 | **Type Space & Keyboard Lab** | Practice Bengali/English typing; explore key feedback and configurable sounds | Open to guests; on-device processing |
 | **Personal Library** | Find local manuscripts and recovery copies; explicitly choose a copy to sync | Originals are not silently uploaded on login |
 
 An account has **two cloud projects across the studios**. Local recovery is separate from that allowance. Project selection, creation, rename, confirmed deletion and quota feedback are available in the writing workspace.
+
+## The tools, within reach
+
+| What you want to do | Where to find it |
+| --- | --- |
+| Insert a picture into the manuscript | **Insert image** in either Studio toolbar, or paste a copied image at the cursor. Images are compressed before storage. |
+| Keep a visual reference beside the writing | **Reference & location images** in the compact project header. Add a reference point or choose a saved screenplay location, then open its preview. |
+| Add and edit a table | **Table** in Write Studio. Choose a grid size; add/remove rows or columns, toggle the header, and use Tab to move between cells. |
+| Find screenplay actions | Icon-labelled **File, Edit, View, Format and Tools** menus. **Toolbar buttons** lets you pin more actions; page zoom commands work. |
+| Add title-page contact details | **Document properties → Title page contact details**. Address, phone and email print at the lower-left. |
+| See who appears in which scenes | **Tools → Production reports**. The character index groups ordered scene numbers together for each character, with printable reports. |
+| Save a manuscript backup | Write Studio's **Document actions → Download draft backup**, or Script Studio's **File → Download manuscript backup**. Restore through Personal Library. Fountain is text-only. |
+
+Basic tables support formatted paragraph cells, autosave, account synchronization, backups, PDF and grid PNG export. Merged/nested cells, cell images and column resizing are outside this version. A row taller than a physical page remains an editor-layout limitation; PNG rejects an oversized row rather than silently cutting it off. This is not a claim of Word/Docs parity. Reference labels are descriptive and do not automatically follow scene renames.
+
+### Pictures inside a screenplay
+
+![Script Studio with the visible image action and a fictional station reference inserted between manuscript paragraphs](assets/screenshots/script-inline-image.png)
+
+### A picture and an editable table in Write Studio
+
+![Write Studio showing its image and table controls with a small Bengali and English grid](assets/screenshots/write-image-table.png)
+
+These two screenshots show a **local offline fixture** with fictional text and a test identity. The offline indicator is intentional. Real account image/table/contact persistence was tested separately against the existing backend; these pictures are not production-deployment evidence.
+
+**Also available:** Himel Mode, paragraph focus, typewriter scrolling and fullscreen writing. Production reports derive from screenplay content; filtering and a grouped character scene index help review the script without maintaining a separate spreadsheet.
 
 ## More room for the writing
 
@@ -101,13 +127,15 @@ Results describe specific builds and scenarios. They do not establish unlimited 
 
 An earlier production-build CDP comparison on the same fixtures measured Write Studio at **20,000 words / 39 A4 pages**: keystroke-to-rAF median **304.66 → 20.78ms**, layout passes **2,770 → 42**. An **80-page / 1,540-block** screenplay measured mean **243.26 → 58.63ms**, p95 **435.92 → 97.51ms**. These are historical fixture measurements, not a new 120-page benchmark or a multi-user load test.
 
+**3 December studio verification:** 228 unit tests passed; 26 distinct scoped browser scenarios verified across runs, including focused reruns after two initial failures. Typecheck, lint and the final production build passed. Actual backend verification covered independent-session handoff, image storage, table save/reload and screenplay contact metadata using a disposable account. Actual PDFs and a grid PNG were inspected; the four-page table PDF retained all 133 non-header fixture markers exactly once, with deliberate repeated headers. This is scoped evidence, not a full browser-suite, physical-printer or independent security certification.
+
 ## What remains before launch
 
 | Track | Remaining acceptance |
 | --- | --- |
 | **Release & reliability** | Exact deployed revision/configuration evidence, broader integrated save/project journeys and complete final regression |
 | **Security** | Independent security/data-integrity review; real-session regression is one evidence layer, not an independent audit |
-| **Editor** | General-document tables and the remaining approved advanced-screenplay scope |
+| **Editor** | Advanced table layouts, oversized-row pagination and the remaining approved advanced-screenplay scope |
 | **Audio & language** | Additional sound profiles, human listening, physical Bengali IME and assistive-technology acceptance |
 | **Performance & operations** | Fresh representative large-document benchmarks, bounded multi-user load testing, quota/capacity observations and release/recovery procedures |
 
